@@ -14,6 +14,8 @@ The blueprint uses **Supabase instead of a custom Node.js API**. This folder con
    - `0006_contact_request_responses.sql`
    - `0007_api_role_grants.sql`
 3. Auth → Email: enable confirmations (required before dashboard access).
+   - Auth → URL Configuration: set the Site URL to the deployed frontend URL and add its exact URL to the redirect allow-list. For local Angular development, allow `http://localhost:4200/**` and `http://127.0.0.1:4200/**`.
+   - To customize hosted confirmation emails, configure a custom SMTP provider first, then copy the subject from `supabase/config.toml` and the HTML from `supabase/templates/confirmation.html` into Auth → Emails → Templates → Confirm signup.
 4. Promote one user to admin after they register:
 
 ```sql

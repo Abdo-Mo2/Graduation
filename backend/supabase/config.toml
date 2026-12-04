@@ -1,5 +1,9 @@
 project_id = "talenthub-egypt"
 
+[auth.email.template.confirmation]
+subject = "Confirm your TalentHub Egypt account | أكّد بريدك الإلكتروني"
+content_path = "./supabase/templates/confirmation.html"
+
 [functions.expire-requests]
 verify_jwt = true
 
