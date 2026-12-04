@@ -1,0 +1,7 @@
+project_id = "talenthub-egypt"
+
+[functions.expire-requests]
+verify_jwt = true
+
+[functions.delete-account]
+verify_jwt = true
