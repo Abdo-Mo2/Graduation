@@ -12,6 +12,7 @@ The blueprint uses **Supabase instead of a custom Node.js API**. This folder con
    - `0004_storage.sql`
    - `0005_functions.sql`
    - `0006_contact_request_responses.sql`
+   - `0007_api_role_grants.sql`
 3. Auth → Email: enable confirmations (required before dashboard access).
 4. Promote one user to admin after they register:
 
