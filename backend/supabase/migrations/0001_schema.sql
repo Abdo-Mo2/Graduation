@@ -37,9 +37,36 @@ do $$ begin
   create type public.age_group as enum ('u13', '13-17', '18-24', '25+');
 exception when duplicate_object then null; end $$;
 
+create or replace function public.derive_age_group(dob date)
+returns public.age_group
+language sql
+stable
+as $$
+  select case
+    when dob is null then null
+    when extract(year from age(dob)) < 13 then 'u13'::public.age_group
+    when extract(year from age(dob)) < 18 then '13-17'::public.age_group
+    when extract(year from age(dob)) < 25 then '18-24'::public.age_group
+    else '25+'::public.age_group
+  end;
+$$;
+
 -- ---------------------------------------------------------------------------
--- Helper: current user's role (used by RLS)
+-- Tables
 -- ---------------------------------------------------------------------------
+create table if not exists public.profiles (
+  id uuid primary key references auth.users (id) on delete cascade,
+  role public.user_role not null,
+  full_name text not null,
+  email text not null,
+  avatar_url text,
+  language_pref text not null default 'ar',
+  is_suspended boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- These helpers query profiles, so define them after creating the table.
 create or replace function public.current_role()
 returns public.user_role
 language sql
@@ -75,35 +102,6 @@ as $$
     where id = auth.uid() and is_suspended = false
   );
 $$;
-
-create or replace function public.derive_age_group(dob date)
-returns public.age_group
-language sql
-stable
-as $$
-  select case
-    when dob is null then null
-    when extract(year from age(dob)) < 13 then 'u13'::public.age_group
-    when extract(year from age(dob)) < 18 then '13-17'::public.age_group
-    when extract(year from age(dob)) < 25 then '18-24'::public.age_group
-    else '25+'::public.age_group
-  end;
-$$;
-
--- ---------------------------------------------------------------------------
--- Tables
--- ---------------------------------------------------------------------------
-create table if not exists public.profiles (
-  id uuid primary key references auth.users (id) on delete cascade,
-  role public.user_role not null,
-  full_name text not null,
-  email text not null,
-  avatar_url text,
-  language_pref text not null default 'ar',
-  is_suspended boolean not null default false,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
 
 create table if not exists public.categories (
   id smallint generated always as identity primary key,
